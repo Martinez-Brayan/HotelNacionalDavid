@@ -143,6 +143,7 @@ function setupFormHandling() {
     setupExpiryFormatting();
     setupRoomBooking();
     setupDateInputs();
+    setupBookingSummary();
 }
 
 function setupCardNumberFormatting() {
@@ -384,22 +385,114 @@ function handleReservationSubmit(form) {
         return;
     }
 
+    if (!data.aceptaPoliticas) {
+        alert(isEn
+            ? 'You must accept the booking and cancellation policies to continue.'
+            : 'Debes aceptar las políticas de reserva y cancelación para continuar.');
+        return;
+    }
+
     // El número completo y el vencimiento de la tarjeta solo se usan para validar en este navegador.
     // Lo que salga de aquí lleva únicamente la marca y los últimos 4 dígitos.
-    const payload = { ...data };
+    const payload = { ...data, idioma: isEn ? 'en' : 'es' };
     delete payload.numeroTarjeta;
     delete payload.vencimiento;
     delete payload.tipoTarjeta;
     payload.tarjetaMarca = detectedCardType;
     payload.tarjetaUltimos4 = cardNumber.slice(-4);
 
-    console.log('Datos de reserva:', payload);
-    alert(isEn
-        ? 'Thank you! Your booking request has been received. We will contact you soon.'
-        : '¡Gracias! Tu reserva ha sido recibida. Nos pondremos en contacto pronto.');
+    sendReservation(form, payload);
+}
 
-    form.reset();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+async function sendReservation(form, payload) {
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return; // evita enviar dos veces la misma reserva
+    const buttonText = button.textContent;
+    button.disabled = true;
+    button.textContent = isEn ? 'Sending...' : 'Enviando...';
+
+    const contact = '+507 6617-2196';
+    try {
+        const response = await fetch('/api/reservas', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(45000)
+        });
+        const result = await response.json().catch(() => null);
+
+        if (!response.ok || !result?.ok) {
+            if (response.status === 400 && result?.errores) {
+                alert(isEn
+                    ? 'Please check the booking details (dates, guests, name, email and phone).'
+                    : 'Revisa los datos de la reserva (fechas, personas, nombre, email y teléfono).');
+            } else {
+                alert(isEn
+                    ? `We could not register your booking. Please try again later or contact us on WhatsApp ${contact}.`
+                    : `No pudimos registrar tu reserva. Intenta más tarde o escríbenos por WhatsApp al ${contact}.`);
+            }
+            return; // el formulario conserva lo escrito
+        }
+
+        let message = isEn
+            ? `Thank you! We received your booking request No. ${result.numero}. It is pending confirmation.`
+            : `¡Gracias! Recibimos tu solicitud de reserva N.° ${result.numero}. Está pendiente de confirmación.`;
+        if (!result.correo.hotel) {
+            message += isEn
+                ? `\n\nWe could not notify the hotel automatically. Please send us this number on WhatsApp ${contact}.`
+                : `\n\nNo pudimos avisar al hotel automáticamente. Envíanos este número por WhatsApp al ${contact}.`;
+        } else if (!result.correo.huesped) {
+            message += isEn
+                ? '\n\nWe could not send the email to your address. Please keep this number.'
+                : '\n\nNo pudimos enviar el correo a tu dirección. Guarda este número.';
+        }
+        alert(message);
+
+        form.reset();
+        document.getElementById('reservaResumen').hidden = true;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+        // Sin respuesta: la reserva pudo o no haberse registrado.
+        alert(isEn
+            ? `We could not confirm that your booking was sent. Before trying again, contact us on WhatsApp ${contact}.`
+            : `No pudimos confirmar que tu reserva se envió. Antes de intentar de nuevo, escríbenos por WhatsApp al ${contact}.`);
+    } finally {
+        button.disabled = false;
+        button.textContent = buttonText;
+    }
+}
+
+function setupBookingSummary() {
+    const form = document.getElementById('formularioReserva');
+    const box = document.getElementById('reservaResumen');
+    if (!form || !box || !window.PreciosHotel) return;
+
+    const update = () => {
+        const price = window.PreciosHotel.calcularTotal(Object.fromEntries(new FormData(form)));
+        box.hidden = !price;
+        if (!price) return;
+        const money = value => `$${value.toFixed(2)}`;
+        const lines = [
+            [isEn ? 'Nights' : 'Noches', String(price.noches)],
+            [isEn ? 'Price per night' : 'Precio por noche', money(price.porNoche)],
+            [isEn ? 'Tax (10%)' : 'Impuesto (10%)', money(price.impuesto)],
+            [isEn ? 'Estimated total' : 'Total estimado', money(price.total)],
+            [isEn ? 'First night with tax (no-show charge)' : 'Primera noche con impuesto (si no se presenta)', money(price.primeraNoche)]
+        ];
+        box.replaceChildren(...lines.map(([label, value]) => {
+            const line = document.createElement('p');
+            const strong = document.createElement('strong');
+            strong.textContent = `${label}: `;
+            line.append(strong, value);
+            return line;
+        }));
+    };
+
+    // Se espera un instante para que primero se ajusten las personas según la habitación.
+    const schedule = () => setTimeout(update, 0);
+    form.addEventListener('input', schedule);
+    form.addEventListener('change', schedule);
+    document.querySelectorAll('.habitacion-card a[href="#reservar"]').forEach(link => link.addEventListener('click', schedule));
 }
 
 function handleContactSubmit(form) {

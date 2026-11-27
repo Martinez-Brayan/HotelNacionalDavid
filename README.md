@@ -13,14 +13,23 @@ Landing page estática para el Hotel Nacional David.
    - **Install Command:** vacío
 4. Haz clic en **Deploy**.
 
-La página principal está en `index.html`. No necesita compilación ni variables de entorno.
+La página está en `public/`. En Vercel solo se ve la página: **las reservas no se envían**, porque necesitan el servidor (`app.js`).
+
+## Probar las reservas en tu equipo
+
+1. `npm install` (solo la primera vez).
+2. `npm start` y abre http://localhost:3000
+3. Sin archivo `.env` funciona en modo prueba: no envía nada y guarda los correos en `datos/correos/`.
+4. Para enviar de verdad, copia `.env.example` como `.env` y complétalo.
+5. `npm test` ejecuta las pruebas.
 
 ## Archivos principales
 
-- `index.html`: entrada de la web.
-- `Hotel.html`: copia editable de la página original.
-- `styles.css`: estilos y diseño responsive.
-- `script.js`: idioma, navegación y validaciones de formularios.
-- `vercel.json`: configuración de URLs limpias.
+- `public/`: lo que ve el visitante (páginas, estilos, scripts, imágenes y `precios.js` con las tarifas).
+- `app.js` y `servidor/`: reciben la reserva, la guardan y envían los correos. No deben quedar en la carpeta pública.
+- `integracion-pms/`: genera el XML para FrontHotel. El envío por FTP todavía no está hecho.
+- `datos/`: reservas y correos de prueba. Contiene datos de huéspedes y no se sube a GitHub.
 
-Los formularios son actualmente una demostración front-end y todavía no envían reservas a un motor externo.
+## Publicar en Plesk
+
+- Application Root: la carpeta del proyecto. Document Root: su subcarpeta `public`. Startup File: `app.js`.

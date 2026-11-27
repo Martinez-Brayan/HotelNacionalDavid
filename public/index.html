@@ -501,7 +501,7 @@
                 </div>
                 <div class="faq-item">
                     <h4>¿Puedo cancelar mi reserva?</h4>
-                    <p>Aceptamos cancelaciones hasta 48 horas antes de la llegada sin penalización.</p>
+                    <p>El cliente podrá cancelar su reserva sin ningún costo hasta 48 horas antes de la fecha de llegada. En caso de que el cliente no se presente (no-show) y no haya cancelado su reserva dentro del plazo estipulado, se cobrará el equivalente al precio de la primera noche (No Reembolsable).</p>
                 </div>
                 <div class="faq-item">
                     <h4>¿Tienen servicios de WiFi?</h4>
@@ -594,6 +594,20 @@
                             placeholder="Cuéntanos sobre tus necesidades especiales..."
                             data-i18n-placeholder="reservation.messagePlaceholder"></textarea>
                     </div>
+                </div>
+                <p class="reserva-traslado" data-i18n="reservation.transfer">Ofrecemos el servicio de traslado del Aeropuerto - Hotel - Aeropuerto de Cortesía. Con mucho gusto puede indicarnos su itinerario de vuelo y la aerolínea para coordinarlo.</p>
+                <div class="reserva-resumen" id="reservaResumen" aria-live="polite" hidden></div>
+                <div class="reserva-politica">
+                    <h4 data-i18n="reservation.policyTitle">Política de cancelación</h4>
+                    <p data-i18n="reservation.policyFree">El cliente podrá cancelar su reserva sin ningún costo hasta 48 horas antes de la fecha de llegada.</p>
+                    <p data-i18n="reservation.policyNoShow">En caso de que el cliente no se presente (no-show) y no haya cancelado su reserva dentro del plazo estipulado, se cobrará el equivalente al precio de la primera noche (No Reembolsable).</p>
+                    <label class="reserva-acepto" for="reserva-acepto">
+                        <input id="reserva-acepto" type="checkbox" name="aceptaPoliticas" value="si" required>
+                        <span data-i18n="reservation.accept">Acepto las políticas de reserva y cancelación, y confirmo que he leído y aceptado los términos y condiciones establecidos.</span>
+                    </label>
+                </div>
+                <div class="reserva-trampa" aria-hidden="true">
+                    <input type="text" name="sitioWeb" tabindex="-1" autocomplete="off">
                 </div>
                 <button type="submit" class="btn btn-primary" data-i18n="reservation.submit">Realizar Reserva</button>
             </form>
@@ -718,6 +732,7 @@
         <img class="image-lightbox-content" alt="">
     </div>
     <script src="translation.js"></script>
+    <script src="precios.js"></script>
     <script src="script.js"></script>
 </body>
 

@@ -1924,3 +1924,46 @@ section {
   white-space: nowrap;
   z-index: 9;
 }
+
+/* Reserva: resumen, política y aceptación */
+.reserva-traslado {
+    margin-bottom: 20px;
+    color: var(--text-light);
+}
+
+.reserva-resumen,
+.reserva-politica {
+    margin-bottom: 20px;
+    padding: 16px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-dark);
+}
+
+.reserva-resumen[hidden] {
+    display: none;
+}
+
+.reserva-politica p {
+    margin: 8px 0;
+}
+
+.reserva-acepto {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+.reserva-acepto input {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.reserva-trampa {
+    position: absolute;
+    left: -10000px;
+}

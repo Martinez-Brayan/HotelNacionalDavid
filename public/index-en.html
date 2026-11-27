@@ -481,7 +481,7 @@
                 </div>
                 <div class="faq-item">
                     <h4>Can I cancel my reservation?</h4>
-                    <p>We accept cancellations up to 48 hours before arrival without penalty.</p>
+                    <p>Guests may cancel their reservation free of charge up to 48 hours before the arrival date. If the guest does not show up (no-show) and has not cancelled the reservation within the stated period, an amount equivalent to the price of the first night will be charged (Non-Refundable).</p>
                 </div>
                 <div class="faq-item">
                     <h4>Is WiFi available?</h4>
@@ -571,6 +571,20 @@
                         <label for="reserva-mensaje">Message or Special Requests</label>
                         <textarea id="reserva-mensaje" name="mensaje" rows="4" placeholder="Tell us about your special needs..."></textarea>
                     </div>
+                </div>
+                <p class="reserva-traslado">We offer a courtesy Airport - Hotel - Airport transfer service. Please feel free to share your flight itinerary and airline so we can coordinate it.</p>
+                <div class="reserva-resumen" id="reservaResumen" aria-live="polite" hidden></div>
+                <div class="reserva-politica">
+                    <h4>Cancellation policy</h4>
+                    <p>Guests may cancel their reservation free of charge up to 48 hours before the arrival date.</p>
+                    <p>If the guest does not show up (no-show) and has not cancelled the reservation within the stated period, an amount equivalent to the price of the first night will be charged (Non-Refundable).</p>
+                    <label class="reserva-acepto" for="reserva-acepto">
+                        <input id="reserva-acepto" type="checkbox" name="aceptaPoliticas" value="si" required>
+                        <span>I accept the booking and cancellation policies, and I confirm that I have read and accepted the established terms and conditions.</span>
+                    </label>
+                </div>
+                <div class="reserva-trampa" aria-hidden="true">
+                    <input type="text" name="sitioWeb" tabindex="-1" autocomplete="off">
                 </div>
                 <button type="submit" class="btn btn-primary">Book Now</button>
             </form>
@@ -688,6 +702,7 @@
             </div>
         </div>
     </footer>
+    <script src="precios.js"></script>
     <script src="script.js"></script>
 </body>
 

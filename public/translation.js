@@ -55,7 +55,12 @@ const translations = {
             expiryPlaceholder: 'MM/AA',
             message: 'Mensaje o Solicitudes Especiales',
             messagePlaceholder: 'Cuéntanos sobre tus necesidades especiales...',
-            submit: 'Realizar Reserva'
+            submit: 'Realizar Reserva',
+            transfer: "Ofrecemos el servicio de traslado del Aeropuerto - Hotel - Aeropuerto de Cortesía. Con mucho gusto puede indicarnos su itinerario de vuelo y la aerolínea para coordinarlo.",
+            policyTitle: "Política de cancelación",
+            policyFree: "El cliente podrá cancelar su reserva sin ningún costo hasta 48 horas antes de la fecha de llegada.",
+            policyNoShow: "En caso de que el cliente no se presente (no-show) y no haya cancelado su reserva dentro del plazo estipulado, se cobrará el equivalente al precio de la primera noche (No Reembolsable).",
+            accept: "Acepto las políticas de reserva y cancelación, y confirmo que he leído y aceptado los términos y condiciones establecidos."
         },
         contact: {
             title: 'Contacto',
@@ -130,7 +135,12 @@ const translations = {
             expiryPlaceholder: 'MM/YY',
             message: 'Message or Special Requests',
             messagePlaceholder: 'Tell us about your special needs...',
-            submit: 'Make Reservation'
+            submit: 'Make Reservation',
+            transfer: "We offer a courtesy Airport - Hotel - Airport transfer service. Please feel free to share your flight itinerary and airline so we can coordinate it.",
+            policyTitle: "Cancellation policy",
+            policyFree: "Guests may cancel their reservation free of charge up to 48 hours before the arrival date.",
+            policyNoShow: "If the guest does not show up (no-show) and has not cancelled the reservation within the stated period, an amount equivalent to the price of the first night will be charged (Non-Refundable).",
+            accept: "I accept the booking and cancellation policies, and I confirm that I have read and accepted the established terms and conditions."
         },
         contact: {
             title: 'Contact',
@@ -325,7 +335,7 @@ const pageTranslations = {
             ['Are pets allowed?', 'Pets are not allowed.'],
             ['Is there parking?', 'Yes, we have complimentary outdoor parking.'],
             ['Is breakfast included?', 'Yes, breakfast is included.'],
-            ['Can I cancel my reservation?', 'We accept cancellations up to 48 hours before arrival without penalty.'],
+            ['Can I cancel my reservation?', "Guests may cancel their reservation free of charge up to 48 hours before the arrival date. If the guest does not show up (no-show) and has not cancelled the reservation within the stated period, an amount equivalent to the price of the first night will be charged (Non-Refundable)."],
             ['Is WiFi available?', 'Yes, high-speed WiFi is available free of charge throughout the hotel.']
         ],
         contact: {

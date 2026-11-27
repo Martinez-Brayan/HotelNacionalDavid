@@ -1,0 +1,16 @@
+{
+  "name": "hotel-nacional-david",
+  "version": "1.0.0",
+  "private": true,
+  "main": "app.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "test": "node integracion-pms/prueba.js && node servidor/prueba.js"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.1"
+  }
+}
