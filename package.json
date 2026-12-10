@@ -8,9 +8,11 @@
   },
   "scripts": {
     "start": "node app.js",
+    "probar-ftp": "node servidor/probar-ftp.js",
     "test": "node integracion-pms/prueba.js && node servidor/prueba.js"
   },
   "dependencies": {
+    "basic-ftp": "^6.2.6",
     "nodemailer": "^10.6.1"
   }
 }

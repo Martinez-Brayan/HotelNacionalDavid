@@ -2,6 +2,10 @@
 
 ## Changelog
 
+### 2026-12-10
+- `servidor/probar-ftp.js` (`npm run probar-ftp`): prueba el acceso al FTP del hotel desde el servidor de la web (conectar, subir un `.txt`, renombrar, borrar). Datos `FTP_*` en el `.env` del servidor. Probado contra un FTP simulado; falta contra el real. El envío automático del XML aún no existe.
+- Dependencia nueva: `basic-ftp`.
+
 ### 2026-12-05
 - Publicado en el dominio del hotel (Plesk, Windows/IIS, iisnode). Reserva de prueba 30001 correcta, en modo prueba (no se envían correos).
 - Quitada una copia del proyecto que había quedado dentro de `public` del servidor y dejaba ver el código.
