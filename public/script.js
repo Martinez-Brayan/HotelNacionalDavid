@@ -495,7 +495,7 @@ function setupBookingSummary() {
     document.querySelectorAll('.habitacion-card a[href="#reservar"]').forEach(link => link.addEventListener('click', schedule));
 }
 
-function handleContactSubmit(form) {
+async function handleContactSubmit(form) {
     const formData = new FormData(form);
     const data = Object.fromEntries(formData);
 
@@ -506,11 +506,28 @@ function handleContactSubmit(form) {
         return;
     }
 
-    alert(isEn
-        ? 'Message sent! We will get back to you soon.'
-        : '¡Mensaje enviado! Te responderemos a la brevedad.');
-
-    form.reset();
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+        const response = await fetch('/api/contacto', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+            signal: AbortSignal.timeout(45000)
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        alert(isEn
+            ? 'Message sent! We will get back to you soon.'
+            : '¡Mensaje enviado! Te responderemos a la brevedad.');
+        form.reset();
+    } catch {
+        alert(isEn
+            ? 'We could not send your message. Please contact us on WhatsApp +507 6617-2196.'
+            : 'No pudimos enviar tu mensaje. Escríbenos por WhatsApp al +507 6617-2196.');
+    } finally {
+        button.disabled = false;
+    }
 }
 
 // ── Buscador rápido ───────────────────────────────────────────────────────────

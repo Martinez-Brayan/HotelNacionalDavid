@@ -3,10 +3,12 @@
 // Pruebas del envío de reservas. No envían correos ni se conectan a ningún sitio externo.
 const assert = require('node:assert');
 const fs = require('node:fs');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { calcularTotal } = require('../public/precios');
 const { crearServidor } = require('./web');
+const { nombreXml, crearEnvioFtp } = require('./ftp');
 const { crearReserva } = require('./reservas');
 const { enviarCorreos, leerConfigCorreo } = require('./correo');
 const { POLITICA, ACEPTACION } = require('./textos');
@@ -46,8 +48,8 @@ prueba('modo smtp sin destinatario del hotel no envía', () => {
     assert.deepStrictEqual(config.faltan, ['CORREO_HOTEL']);
 });
 
-async function conServidor(fn) {
-    const servidor = crearServidor({ raiz, env: { CARPETA_DATOS: datosTemporales, CORREO_HOTEL: 'hotel@prueba.local' } });
+async function conServidor(fn, extra = {}) {
+    const servidor = crearServidor({ raiz, env: { CARPETA_DATOS: datosTemporales, CORREO_HOTEL: 'hotel@prueba.local', ...extra } });
     await new Promise(listo => servidor.listen(0, '127.0.0.1', listo));
     try {
         await fn(`http://127.0.0.1:${servidor.address().port}`);
@@ -124,6 +126,112 @@ prueba('no se pueden descargar archivos privados', () => conServidor(async base 
     }
     assert.strictEqual((await fetch(`${base}/`)).status, 200);
     assert.strictEqual((await fetch(`${base}/precios.js`)).status, 200);
+}));
+
+// FTP simulado en memoria: guarda lo subido y aplica el cambio de nombre.
+async function conFtp(fn) {
+    const archivos = new Map();
+    const servidor = net.createServer(control => {
+        let datos, pasivo, origen;
+        const decir = linea => control.write(`${linea}\r\n`);
+        decir('220 hola');
+        control.on('error', () => {});
+        control.on('data', bloque => bloque.toString().split('\r\n').filter(Boolean).forEach(linea => {
+            const orden = linea.split(' ')[0];
+            const valor = linea.slice(orden.length + 1);
+            if (orden === 'USER') decir('331 clave');
+            else if (orden === 'PASS') decir(valor === 'buena' ? '230 ok' : '530 no');
+            else if (orden === 'EPSV') {
+                datos = new Promise(listo => {
+                    pasivo = net.createServer(listo).listen(0, '127.0.0.1', () => decir(`229 ok (|||${pasivo.address().port}|)`));
+                });
+            } else if (orden === 'STOR') {
+                decir('150 va');
+                datos.then(canal => {
+                    const partes = [];
+                    canal.on('data', parte => partes.push(parte));
+                    canal.on('end', () => {
+                        archivos.set(valor, Buffer.concat(partes).toString('utf8'));
+                        pasivo.close();
+                        decir('226 ok');
+                    });
+                });
+            } else if (orden === 'RNFR') { origen = valor; decir('350 ok'); }
+            else if (orden === 'RNTO') { archivos.set(valor, archivos.get(origen)); archivos.delete(origen); decir('250 ok'); }
+            else decir('200 ok');
+        }));
+    });
+    await new Promise(listo => servidor.listen(0, '127.0.0.1', listo));
+    const env = { FTP_ACTIVO: 'si', FTP_HOST: '127.0.0.1', FTP_PORT: String(servidor.address().port), FTP_USER: 'u', FTP_PASS: 'buena' };
+    try {
+        await fn(env, archivos);
+    } finally {
+        servidor.close();
+    }
+}
+async function esperar(condicion) {
+    for (let i = 0; i < 200 && !condicion(); i += 1) await new Promise(listo => setTimeout(listo, 25));
+    assert.ok(condicion(), 'no ocurrió a tiempo');
+}
+
+prueba('nombre del XML: como el ejemplo, con hora de Panamá', () => {
+    assert.strictEqual(nombreXml('20003', '2026-06-30T14:09:52Z'), '1749_20003_20260630090952.xml');
+});
+prueba('FTP: la reserva nueva llega al hotel; las anteriores no se envían', () => conFtp(async (env, archivos) => {
+    const carpeta = path.join(datosTemporales, 'reservas');
+    const antes = fs.existsSync(carpeta) ? fs.readdirSync(carpeta).filter(n => n.endsWith('.xml')).length : 0;
+    await conServidor(async base => {
+        const { numero } = await (await enviar(base, reserva)).json();
+        await esperar(() => fs.existsSync(path.join(carpeta, `${numero}.enviado`)));
+        const nombres = [...archivos.keys()];
+        assert.strictEqual(nombres.length, 1, `subidos con ${antes} reservas anteriores: ${nombres}`);
+        assert.ok(new RegExp(`^1749_${numero}_\\d{14}\\.xml$`).test(nombres[0]), nombres[0]);
+        assert.strictEqual(archivos.get(nombres[0]), fs.readFileSync(path.join(carpeta, `${numero}.xml`), 'utf8'));
+        assert.ok(!fs.existsSync(path.join(carpeta, `${numero}.pendiente`)));
+    }, env);
+}));
+prueba('FTP: si falla queda pendiente y se entrega al reintentar', () => conFtp(async (env, archivos) => {
+    const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'ftp-prueba-'));
+    const original = console.error;
+    console.error = () => {};
+    try {
+        const nueva = await crearReserva(reserva, { carpeta });
+        const malo = crearEnvioFtp({ carpeta, env: { ...env, FTP_PASS: 'mala' } });
+        await malo.agregar(nueva);
+        await malo.enviar();
+        assert.ok(fs.existsSync(path.join(carpeta, `${nueva.numero}.pendiente`)));
+        assert.strictEqual(archivos.size, 0);
+        await crearEnvioFtp({ carpeta, env }).enviar();
+        assert.ok(fs.existsSync(path.join(carpeta, `${nueva.numero}.enviado`)));
+        assert.strictEqual(archivos.size, 1);
+    } finally {
+        console.error = original;
+        fs.rmSync(carpeta, { recursive: true, force: true });
+    }
+}));
+prueba('FTP apagado: no marca ni envía', () => conFtp(async (env, archivos) => {
+    const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'ftp-prueba-'));
+    try {
+        const nueva = await crearReserva(reserva, { carpeta });
+        const envio = crearEnvioFtp({ carpeta, env: { ...env, FTP_ACTIVO: 'no' } });
+        await envio.agregar(nueva);
+        await envio.enviar();
+        assert.ok(!fs.existsSync(path.join(carpeta, `${nueva.numero}.pendiente`)));
+        assert.strictEqual(archivos.size, 0);
+    } finally {
+        fs.rmSync(carpeta, { recursive: true, force: true });
+    }
+}));
+prueba('contacto: guarda y prepara el correo; rechaza datos malos y robots', () => conServidor(async base => {
+    const contacto = cuerpo => fetch(`${base}/api/contacto`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
+    });
+    const bueno = { nombre: 'PRUEBA', email: 'h@prueba.local', telefono: '6000-0000', asunto: '', mensaje: 'Hola <b>hotel</b>' };
+    assert.strictEqual((await contacto(bueno)).status, 201);
+    assert.ok(fs.readdirSync(path.join(datosTemporales, 'correos')).some(n => /^contacto-\d+\.eml$/.test(n)));
+    assert.strictEqual(fs.readdirSync(path.join(datosTemporales, 'contactos')).length, 1);
+    assert.strictEqual((await contacto({ ...bueno, email: 'mal' })).status, 400);
+    assert.strictEqual((await contacto({ ...bueno, sitioWeb: 'x' })).status, 400);
 }));
 
 (async () => {

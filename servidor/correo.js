@@ -174,4 +174,38 @@ async function enviarCorreos(reserva, { config, carpeta, transporte = crearTrans
     return resultado;
 }
 
-module.exports = { enviarCorreos, leerConfigCorreo, correoHotel, correoHuesped };
+// Mensaje del formulario de contacto, para el hotel. Devuelve true si salió; nunca lanza error.
+async function enviarContacto(contacto, { config, carpeta, transporte = crearTransporte(config) }) {
+    const { datos } = contacto;
+    const filas = [
+        ['Nombre', datos.nombre],
+        ['Email', datos.email],
+        ['Teléfono / WhatsApp', datos.telefono],
+        ['Asunto', datos.asunto || '(sin asunto)'],
+        ['Mensaje', datos.mensaje]
+    ];
+    const html = `<!doctype html><html><body style="font-family:Arial,sans-serif">
+<h2>Mensaje desde la página web</h2>
+${filas.map(([etiqueta, valor]) => `<p><b>${escaparHtml(etiqueta)}:</b> ${escaparHtml(valor)}</p>`).join('\n')}
+</body></html>`;
+    try {
+        const info = await transporte.sendMail({
+            from: { name: 'Hotel Nacional David', address: config.remitente },
+            to: config.hotel,
+            replyTo: datos.email,
+            subject: `Contacto web - ${datos.asunto || datos.nombre}`,
+            text: filas.map(([etiqueta, valor]) => `${etiqueta}: ${valor}`).join('\n'),
+            html
+        });
+        if (config.modo === 'prueba') {
+            await fs.mkdir(carpeta, { recursive: true });
+            await fs.writeFile(path.join(carpeta, `contacto-${contacto.numero}.eml`), info.message);
+        }
+        return true;
+    } catch (error) {
+        console.error(`Contacto ${contacto.numero}: falló el correo (${error.code || error.message})`);
+        return false;
+    }
+}
+
+module.exports = { enviarCorreos, enviarContacto, leerConfigCorreo, correoHotel, correoHuesped };

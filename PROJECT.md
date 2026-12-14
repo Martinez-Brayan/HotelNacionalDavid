@@ -2,6 +2,13 @@
 
 ## Changelog
 
+### 2026-12-14
+- El acceso FTP al hotel quedó comprobado desde el servidor de la web (conectar, subir, renombrar, borrar).
+- Envío automático del XML (`servidor/ftp.js`), apagado hasta poner `FTP_ACTIVO=si`: sube como `.tmp` y renombra a `{FTP_PREFIJO}_{reserva}_{fecha-hora}.xml`. `datos/reservas/{n}.pendiente` = falta enviar; `{n}.enviado` = entregado. Reintenta al arrancar, cada 10 minutos y con cada reserva. Las reservas anteriores no se envían.
+- Formulario de contacto: ahora guarda el mensaje (`datos/contactos`) y lo envía al hotel por el mismo sistema de correo.
+- `index-en.html`: impuesto 10% en lugar de 7%.
+- Probado con FTP simulado; falta la primera reserva real hasta FrontHotel.
+
 ### 2026-12-10
 - `servidor/probar-ftp.js` (`npm run probar-ftp`): prueba el acceso al FTP del hotel desde el servidor de la web (conectar, subir un `.txt`, renombrar, borrar). Datos `FTP_*` en el `.env` del servidor. Probado contra un FTP simulado; falta contra el real. El envío automático del XML aún no existe.
 - Dependencia nueva: `basic-ftp`.
@@ -27,13 +34,12 @@
 - No ejecutar `npm start` en Plesk; usar "Restart App".
 
 ## Pendiente
-- Prueba de envío real (SMTP): falta la contraseña de un buzón del dominio. Probar primero con un correo propio.
-- Que el técnico del hotel abra en su equipo de red el puerto 21 y el rango pasivo 50000-50100 solo para el servidor web, y configure el firewall de Windows y el FTP de IIS.
-- Programar el envío del XML por FTP (subir con nombre temporal y renombrar). Aún no existe.
-- Entregar el XML de prueba a quien configura FrontHotel: importación, régimen (26), tarifa (14), precio, tildes, rango de numeración y formato del nombre de archivo.
-- Confirmar en Plesk → Git que la ruta de despliegue es `/httpdocs` y no `/httpdocs/public`.
-- Decidir si se agregan `web.config` e `iisnode.js` al repositorio.
+- Encender `FTP_ACTIVO=si` en el `.env` del servidor y hacer una reserva de prueba.
+- Confirmar con quien configura FrontHotel: importación, régimen (26), tarifa (14), precio, tildes, numeración desde 30001 y nombre del archivo (el prefijo 1749 es supuesto).
+- Correos reales: falta la contraseña de un buzón del dominio. En modo prueba los contactos y reservas no le llegan a nadie por correo.
+- Limitar el acceso FTP del hotel a la IP del servidor web.
+- Si el hotel renueva el certificado del FTP (o vence), actualizar `FTP_HUELLA`; mientras tanto las reservas quedan pendientes.
 - Decisión del cliente sobre la tarjeta.
-- Aprobación del hotel: traducción al inglés de la política y textos de los correos.
-- Falta el texto de "términos y condiciones" que menciona la casilla.
-- `index-en.html` aún muestra 7% (el total se calcula con 10%).
+- Aprobación del hotel: traducción de la política y textos de los correos. Falta el texto de "términos y condiciones".
+- `index-en.html` conserva un correo y una dirección antiguos (por confirmar).
+- Decidir si se agregan `web.config` e `iisnode.js` al repositorio.

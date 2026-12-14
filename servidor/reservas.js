@@ -117,4 +117,4 @@ async function guardarEstadoCorreo(reserva, envio, { carpeta }) {
     await fs.writeFile(archivo, JSON.stringify({ ...reserva, correo: envio }, null, 2));
 }
 
-module.exports = { crearReserva, guardarEstadoCorreo, limpiarDatos, validar, ocultarTarjetas };
+module.exports = { crearReserva, guardarEstadoCorreo, limpiarDatos, validar, ocultarTarjetas, texto, EMAIL };
